@@ -46,3 +46,27 @@ oceanpack process-data ./combined.nc
 ```
 
 For more details, see the corresponding section in the [CLI documentation](cli.md#processing-data).
+
+## Average measurements on a geographic grid
+
+After processing, `lon` and `lat` give each observation's position in decimal
+degrees. Import `oceanpack` to register the xarray accessor. Choose the
+measurements to average and supply the grid cell edges for your study area.
+
+```python
+import xarray as xr
+import oceanpack
+
+with xr.open_dataset("combined.nc") as track:
+    grid = track.oceanpack.grid(
+        ["CO2", "CellTemp"],
+        lon_edges=[-5, -4.75, -4.5, -4.25],
+        lat_edges=[48, 48.1, 48.2, 48.3],
+    )
+grid.to_netcdf("gridded.nc")
+```
+
+The output coordinates are cell centers. Each measurement uses the arithmetic
+mean of its finite observations in each cell. Empty cells stay missing (`NaN`).
+Samples outside the grid are ignored. A point on an internal edge belongs to
+the cell with the higher coordinate, and the outermost edges are included.

@@ -6,4 +6,7 @@
 #
 """OceanPack — tools for reading, processing, and exporting OceanPack instrument log files."""
 
+from .gridding import OceanPackAccessor
+
+__all__ = ["OceanPackAccessor"]
 __version__ = "0.1.0"
